@@ -1,9 +1,11 @@
+import 'dotenv/config';
 import express from 'express';
+import { PORT } from './src/config/env.js';
 
 const app = express();
 
-app.get("/", ((req, res)=>{
-    res.status(200).json({msg:"success from api"});
+app.get("/", ((req, res) => {
+    res.status(200).json({ msg: "success from api" });
 }));
 
-app.listen(300, () => console.log("server is running on port 3000"));
+app.listen(PORT, () => console.log(`server is running on port ${PORT}`));
