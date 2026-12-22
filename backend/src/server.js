@@ -1,11 +1,20 @@
+
 import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NODE_ENV, PORT } from './config/env.js';
 import healthRoutes from './routes/health.routes.js';
+import { connectDB } from './config/db.js';
+
+import dns from 'node:dns';
+
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 const app = express();
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use(healthRoutes);
 
@@ -22,4 +31,17 @@ if (NODE_ENV === 'production') {
     });
 }
 
-app.listen(PORT, () => console.log(`server is running on port ${PORT}`));
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error('Failed to start server:', error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
